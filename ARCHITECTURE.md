@@ -245,7 +245,7 @@ Obs: Senhas e tokens devem ser criptografados em repouso no MongoDB.
 ## Estrutura de Pacotes
 
 ```
-com.messagesender
+br.com.message_sender
 ├── config/
 │   ├── RabbitConfig.java             # Beans do RabbitMQ (queues, exchanges, DLQ)
 │   └── MongoConfig.java              # Configuração MongoDB (default, via Spring Boot)

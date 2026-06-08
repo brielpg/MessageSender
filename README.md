@@ -45,7 +45,7 @@ Cada cliente cadastra seus próprios provedores de envio. Uma única mensagem po
 ## Estrutura do Projeto
 
 ```
-com.messagesender
+br.com.message_sender
 ├── config/           # Configurações Spring, RabbitMQ, MongoDB
 ├── domain/           # Modelos de domínio e repositórios
 │   ├── model/

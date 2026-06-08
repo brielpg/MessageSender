@@ -11,8 +11,8 @@
 	<groupId>br.com</groupId>
 	<artifactId>message-sender</artifactId>
 	<version>0.0.1-SNAPSHOT</version>
-	<name/>
-	<description/>
+	<name>MessageSender</name>
+	<description>Multichannel message sending platform (Email, WhatsApp, SMS) with RabbitMQ and pluggable providers</description>
 	<url/>
 	<licenses>
 		<license/>
