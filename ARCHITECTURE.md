@@ -87,7 +87,7 @@ Sistema Externo
   → payload: RegisterClientDTO
   → fila: message.client.queue
   → ClientRegistrationListener
-  → ClientService.salvarOuAtualizar()
+   → ClientService.register()
   → MongoDB (collection: clients)
 ```
 
@@ -100,12 +100,12 @@ Sistema Externo
   → payload: SendMessageDTO
   → fila: message.send.queue
   → SendMessageListener
-  → MessageOrchestrator.processar()
+   → MessageOrchestrator.process()
       → busca Client no MongoDB (clientId)
       → valida canais solicitados vs provedores configurados
       → para cada canal em channels:
-          → ProviderFactory.criar(channelType, client.getProviders())
-          → sender.enviar(mensagem)
+          → ProviderFactory.create(channel, client)
+          → sender.send(message)
           → se sucesso: loga e continua
           → se falha:
               → 1ª tentativa: loga erro, tenta novamente
@@ -116,7 +116,8 @@ Sistema Externo
 
 ```
 Provider lança exceção → retry → 2ª falha
-  → SendMessageListener lança RetryableException
+  → MessageOrchestrator propaga MessageSendException
+  → SendMessageListener lança AmqpRejectAndDontRequeueException
   → RabbitMQ move mensagem para message.send.dlq
   → Mensagem fica na DLQ até reprocessamento manual
   → Operador investiga, corrige causa (ex: provider desconfigurado)
@@ -151,7 +152,7 @@ A fila `message.send.queue` deve ser configurada com:
   "createdAt": "2026-06-08T10:00:00Z",
   "updatedAt": "2026-06-08T10:00:00Z",
   "providers": {
-    "email": {
+    "EMAIL": {
       "enabled": true,
       "type": "SMTP",
       "config": {
@@ -161,7 +162,7 @@ A fila `message.send.queue` deve ser configurada com:
         "password": "senha-criptografada"
       }
     },
-    "whatsapp": {
+    "WHATSAPP": {
       "enabled": true,
       "type": "EVOLUTION_API",
       "config": {
@@ -170,7 +171,7 @@ A fila `message.send.queue` deve ser configurada com:
         "instanceName": "instancia-principal"
       }
     },
-    "sms": {
+    "SMS": {
       "enabled": false,
       "type": "TWILIO",
       "config": {
@@ -211,7 +212,7 @@ Obs: Senhas e tokens devem ser criptografados em repouso no MongoDB.
   "clientId": "oficina-123",
   "name": "Oficina do João",
   "providers": {
-    "email": {
+    "EMAIL": {
       "type": "SMTP",
       "config": {
         "host": "smtp.oficina.com",
@@ -220,7 +221,7 @@ Obs: Senhas e tokens devem ser criptografados em repouso no MongoDB.
         "password": "senha-aqui"
       }
     },
-    "whatsapp": {
+    "WHATSAPP": {
       "type": "EVOLUTION_API",
       "config": {
         "baseUrl": "https://evo.oficina.com",
@@ -228,7 +229,7 @@ Obs: Senhas e tokens devem ser criptografados em repouso no MongoDB.
         "instanceName": "oficina-principal"
       }
     },
-    "sms": {
+    "SMS": {
       "type": "TWILIO",
       "config": {
         "accountSid": "AC...",
@@ -248,7 +249,7 @@ Obs: Senhas e tokens devem ser criptografados em repouso no MongoDB.
 br.com.message_sender
 ├── config/
 │   ├── RabbitConfig.java             # Beans do RabbitMQ (queues, exchanges, DLQ)
-│   └── MongoConfig.java              # Configuração MongoDB (default, via Spring Boot)
+│   └── MongoConfig.java              # Configuração MongoDB com @EnableMongoAuditing
 │
 ├── domain/
 │   ├── model/
@@ -302,10 +303,12 @@ br.com.message_sender
 
 ## Tratamento de Erros
 
-1. Provider lança `MessageSendException` → `SendMessageListener` captura
-2. Se for a 1ª tentativa → espera o intervalo fixo e retenta
-3. Se for a 2ª falha → `SendMessageListener` república na DLQ
-4. Exceções de configuração (cliente não encontrado, provider ausente) → DLQ direto, sem retry (não adianta repetir)
+1. Provider lança `MessageSendException` → `MessageOrchestrator.sendWithRetry()` captura
+2. Se for a 1ª falha → loga warning e retenta imediatamente
+3. Se for a 2ª falha → `MessageOrchestrator` propaga `MessageSendException`
+4. `SendMessageListener` captura qualquer exceção e lança `AmqpRejectAndDontRequeueException`
+5. RabbitMQ rejeita a mensagem (basic.nack com requeue=false) e roteia para a DLQ
+6. Exceções de configuração (cliente não encontrado, provider ausente) → mesma DLQ direta, sem retry
 
 ---
 
