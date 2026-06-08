@@ -5,6 +5,7 @@ import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.mapping.Document;
 import java.time.Instant;
 import java.util.Map;
+import java.util.Optional;
 
 @Document(collection = "clients")
 public class Client {
@@ -46,6 +47,10 @@ public class Client {
 
     public Instant getUpdatedAt() {
         return updatedAt;
+    }
+
+    public Optional<ProviderConfig> getProviderForChannel(ChannelType channel) {
+        return Optional.ofNullable(providers.get(channel));
     }
 
     public void update(String name, Map<ChannelType, ProviderConfig> providers) {
