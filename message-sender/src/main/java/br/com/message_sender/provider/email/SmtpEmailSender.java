@@ -14,13 +14,13 @@ public class SmtpEmailSender implements MessageSender {
 
     private final JavaMailSenderImpl mailSender;
     private final String from;
+    private static final String defaultSmtpPort = "587";
 
     public SmtpEmailSender(Map<String, String> config) {
-        String defaultPort = "587";
         this.mailSender = new JavaMailSenderImpl();
 
         mailSender.setHost(config.get("host"));
-        mailSender.setPort(Integer.parseInt(config.getOrDefault("port", defaultPort)));
+        mailSender.setPort(Integer.parseInt(config.getOrDefault("port", defaultSmtpPort)));
         mailSender.setUsername(config.get("username"));
         mailSender.setPassword(config.get("password"));
 
