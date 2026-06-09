@@ -26,22 +26,20 @@ public class EvolutionApiSender implements MessageSender {
     @Override
     public void send(MessageSenderDTO message) {
         try {
-            var json = new StringBuilder()
-                    .append("{\"number\":\"")
-                    .append(message.to())
-                    .append("\",\"text\":\"")
-                    .append(message.body().replace("\"", "\\\""))
-                    .append("\"}")
-                    .toString();
+            String json = "{\"number\":\"" +
+                    message.to() +
+                    "\",\"text\":\"" +
+                    message.body().replace("\"", "\\\"") +
+                    "\"}";
 
-            var request = HttpRequest.newBuilder()
+            HttpRequest request = HttpRequest.newBuilder()
                     .uri(URI.create(baseUrl + "/message/sendText/" + instanceName))
                     .header("Content-Type", "application/json")
                     .header("apikey", apiKey)
                     .POST(HttpRequest.BodyPublishers.ofString(json))
                     .build();
 
-            var response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
+            HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
 
             if (response.statusCode() >= 400) {
                 throw new RuntimeException("EvolutionAPI returned status " + response.statusCode());
