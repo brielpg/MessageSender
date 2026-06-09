@@ -1,6 +1,5 @@
 package br.com.message_sender.domain.service;
 
-import br.com.message_sender.consumer.dto.RegisterClientDTO;
 import br.com.message_sender.domain.enums.ChannelType;
 import br.com.message_sender.domain.model.Client;
 import br.com.message_sender.domain.model.ProviderConfig;
@@ -8,7 +7,9 @@ import br.com.message_sender.domain.repository.ClientRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
+import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 @Service
@@ -22,19 +23,34 @@ public class ClientService {
         this.repository = repository;
     }
 
-    public void register(RegisterClientDTO dto) {
-        var providers = convertProviders(dto.providers());
-        var client = repository.findById(dto.clientId())
+    public Client register(String clientId, String name, Map<String, ProviderConfig> rawProviders) {
+        Map<ChannelType, ProviderConfig> providers = convertProviders(rawProviders);
+        Client client = new Client(clientId, name, providers);
+        log.info("[ClientId: {}] Creating new client", clientId);
+        return repository.save(client);
+    }
+
+    public Client update(String clientId, String name, Map<String, ProviderConfig> rawProviders) {
+        Map<ChannelType, ProviderConfig> providers = convertProviders(rawProviders);
+        return repository.findById(clientId)
                 .map(existing -> {
-                    log.info("[ClientId: {}] Updating existing client", dto.clientId());
-                    existing.update(dto.name(), providers);
-                    return existing;
+                    log.info("[ClientId: {}] Updating existing client", clientId);
+                    existing.update(name, providers);
+                    return repository.save(existing);
                 })
-                .orElseGet(() -> {
-                    log.info("[ClientId: {}] Creating new client", dto.clientId());
-                    return new Client(dto.clientId(), dto.name(), providers);
-                });
-        repository.save(client);
+                .orElseThrow(() -> new IllegalArgumentException("Client not found: " + clientId));
+    }
+
+    public Optional<Client> findById(String clientId) {
+        return repository.findById(clientId);
+    }
+
+    public List<Client> listAll() {
+        return repository.findAll();
+    }
+
+    public void delete(String clientId) {
+        repository.deleteById(clientId);
     }
 
     private Map<ChannelType, ProviderConfig> convertProviders(Map<String, ProviderConfig> raw) {

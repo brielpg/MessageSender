@@ -6,9 +6,9 @@ Plataforma para envio de mensagens multicanal (Email, WhatsApp, SMS) com consumo
 
 ## Visão Geral
 
-O MessageSender é um serviço **100% consumer**, não possui endpoints REST. Sistemas externos publicam mensagens no RabbitMQ e o serviço as consome, roteia para os canais adequados e realiza o envio através dos provedores configurados por cliente.
+O MessageSender gerencia o cadastro de clientes via **API REST** e processa o envio de mensagens de forma **assíncrona via RabbitMQ** (100% consumer para envio).
 
-Cada cliente cadastra seus próprios provedores de envio. Uma única mensagem pode ser disparada em múltiplos canais simultaneamente.
+Cada cliente cadastra seus próprios provedores de envio através da API. Uma única mensagem pode ser disparada em múltiplos canais simultaneamente.
 
 ---
 
@@ -19,6 +19,76 @@ Cada cliente cadastra seus próprios provedores de envio. Uma única mensagem po
 - Maven
 - RabbitMQ
 - MongoDB
+
+---
+
+## API REST — Clientes
+
+### Autenticação
+
+Todas as requisições para `/api/*` exigem o header `X-API-Key`.  
+A chave é configurada via `app.api-key`.
+
+| Método | Rota                | Descrição                |
+|--------|---------------------|--------------------------|
+| POST   | `/api/clients`      | Criar novo cliente       |
+| PUT    | `/api/clients/{id}` | Atualizar cliente        |
+| GET    | `/api/clients/{id}` | Buscar cliente por ID    |
+| GET    | `/api/clients`      | Listar todos os clientes |
+| DELETE | `/api/clients/{id}` | Remover cliente          |
+
+### Exemplo — Criar cliente
+
+```json
+POST /api/clients
+X-API-Key: dev-key-123
+Content-Type: application/json
+
+{
+  "clientId": "oficina-123",
+  "name": "Oficina do João",
+  "providers": {
+    "email": {
+      "enabled": true,
+      "type": "SMTP",
+      "config": {
+        "host": "smtp.oficina.com",
+        "port": 587,
+        "username": "contato@oficina.com",
+        "password": "senha-aqui"
+      }
+    },
+    "whatsapp": {
+      "enabled": true,
+      "type": "EVOLUTION_API",
+      "config": {
+        "baseUrl": "https://evo.oficina.com",
+        "apiKey": "abc123",
+        "instanceName": "oficina-principal"
+      }
+    }
+  }
+}
+```
+
+### Exemplo — Enviar mensagem
+
+```
+→ Publicar no exchange message.exchange com routing key message.send
+→ Fila: message.send.queue
+→ Payload:
+```
+
+```json
+{
+  "messageId": "uuid-v4",
+  "clientId": "oficina-123",
+  "channels": ["EMAIL", "WHATSAPP"],
+  "to": "cliente@email.com",
+  "subject": "Assunto da mensagem",
+  "body": "Conteúdo da mensagem"
+}
+```
 
 ---
 
@@ -34,11 +104,12 @@ Cada cliente cadastra seus próprios provedores de envio. Uma única mensagem po
 
 ## Como Funciona
 
-1. Sistema externo publica um `RegisterClientDTO` na fila `message.client.queue` para cadastrar/atualizar um cliente com seus provedores
-2. Sistema externo publica um `SendMessageDTO` na fila `message.send.queue` para solicitar o envio de uma mensagem
-3. O MessageSender processa a mensagem, identifica o cliente no MongoDB e instancia os provedores corretos
-4. Para cada canal solicitado, tenta o envio
-5. Se falhar, faz **1 retentativa**, se falhar novamente, move para a **DLQ** para análise manual
+1. Sistema externo cadastra/atualiza clientes via **REST API** (`POST/PUT /api/clients`)
+2. Sistema externo publica um `SendMessageDTO` no exchange `message.exchange` com routing key `message.send`
+3. O `SendMessageListener` consome a mensagem da fila `message.send.queue`
+4. `MessageOrchestrator` identifica o cliente no MongoDB e instancia os provedores corretos
+5. Para cada canal solicitado, tenta o envio
+6. Se falhar, faz **1 retentativa**; se falhar novamente, move para a **DLQ** para análise manual
 
 ---
 
@@ -46,14 +117,16 @@ Cada cliente cadastra seus próprios provedores de envio. Uma única mensagem po
 
 ```
 br.com.message_sender
-├── config/           # Configurações Spring, RabbitMQ, MongoDB
+├── config/           # Configurações Spring, RabbitMQ, MongoDB, segurança
+├── controller/       # REST Controller e DTOs de request/response
+│   └── dto/
 ├── domain/           # Modelos de domínio e repositórios
 │   ├── model/
 │   ├── enums/
 │   ├── service/
 │   ├── exception/
 │   └── repository/
-├── consumer/         # Listeners RabbitMQ e DTOs de entrada
+├── consumer/         # Listener RabbitMQ e DTO de entrada (envio)
 │   ├── dto/
 │   └── listener/
 ├── provider/         # Interface e implementações de provedores
