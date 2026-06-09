@@ -1,0 +1,7 @@
+### Environment ###
+.env
+
+### IDE ###
+.idea/
+*.iml
+.vscode/
