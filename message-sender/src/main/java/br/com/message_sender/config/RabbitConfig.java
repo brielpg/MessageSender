@@ -30,7 +30,7 @@ public class RabbitConfig {
     @Bean
     public Queue sendQueue() {
         return QueueBuilder.durable(SEND_QUEUE)
-                .deadLetterExchange("")
+                .deadLetterExchange(EXCHANGE)
                 .deadLetterRoutingKey(SEND_DLQ)
                 .build();
     }

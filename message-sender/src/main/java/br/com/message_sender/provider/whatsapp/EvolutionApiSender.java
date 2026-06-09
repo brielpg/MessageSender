@@ -14,11 +14,13 @@ public class EvolutionApiSender implements MessageSender {
     private final String baseUrl;
     private final String apiKey;
     private final String instanceName;
+    private final HttpClient httpClient;
 
     public EvolutionApiSender(Map<String, String> config) {
         this.baseUrl = config.get("baseUrl");
         this.apiKey = config.get("apiKey");
         this.instanceName = config.get("instanceName");
+        this.httpClient = HttpClient.newHttpClient();
     }
 
     @Override
@@ -39,8 +41,7 @@ public class EvolutionApiSender implements MessageSender {
                     .POST(HttpRequest.BodyPublishers.ofString(json))
                     .build();
 
-            var client = HttpClient.newHttpClient();
-            var response = client.send(request, HttpResponse.BodyHandlers.ofString());
+            var response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
 
             if (response.statusCode() >= 400) {
                 throw new RuntimeException("EvolutionAPI returned status " + response.statusCode());
