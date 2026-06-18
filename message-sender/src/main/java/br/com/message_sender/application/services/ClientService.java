@@ -1,9 +1,9 @@
-package br.com.message_sender.domain.service;
+package br.com.message_sender.application.services;
 
 import br.com.message_sender.domain.enums.ChannelType;
 import br.com.message_sender.domain.model.Client;
 import br.com.message_sender.domain.model.ProviderConfig;
-import br.com.message_sender.domain.repository.ClientRepository;
+import br.com.message_sender.infrastructure.repositories.ClientRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;

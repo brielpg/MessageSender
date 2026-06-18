@@ -1,8 +1,8 @@
-package br.com.message_sender.consumer.listener;
+package br.com.message_sender.infrastructure.consumer.listener;
 
-import br.com.message_sender.config.RabbitConfig;
-import br.com.message_sender.consumer.dto.SendMessageDTO;
-import br.com.message_sender.domain.service.MessageOrchestrator;
+import br.com.message_sender.infrastructure.config.RabbitConfig;
+import br.com.message_sender.application.dtos.SendMessageDTO;
+import br.com.message_sender.application.services.MessageOrchestrator;
 import org.springframework.amqp.AmqpRejectAndDontRequeueException;
 import org.springframework.amqp.rabbit.annotation.RabbitListener;
 import org.springframework.stereotype.Component;

@@ -1,4 +1,4 @@
-package br.com.message_sender.config;
+package br.com.message_sender.infrastructure.config;
 
 import org.springframework.amqp.core.Binding;
 import org.springframework.amqp.core.BindingBuilder;

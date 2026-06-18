@@ -1,8 +1,8 @@
-package br.com.message_sender.provider.email;
+package br.com.message_sender.infrastructure.providers.email;
 
 import br.com.message_sender.domain.exception.MessageSendException;
-import br.com.message_sender.provider.MessageSender;
-import br.com.message_sender.provider.MessageSenderDTO;
+import br.com.message_sender.infrastructure.providers.MessageSender;
+import br.com.message_sender.infrastructure.providers.MessageSenderDTO;
 import jakarta.mail.internet.MimeMessage;
 import org.springframework.mail.javamail.JavaMailSenderImpl;
 import org.springframework.mail.javamail.MimeMessageHelper;

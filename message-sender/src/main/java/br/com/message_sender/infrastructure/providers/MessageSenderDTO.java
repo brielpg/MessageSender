@@ -1,4 +1,4 @@
-package br.com.message_sender.provider;
+package br.com.message_sender.infrastructure.providers;
 
 public record MessageSenderDTO(
     String messageId,

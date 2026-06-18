@@ -1,4 +1,4 @@
-package br.com.message_sender.config;
+package br.com.message_sender.infrastructure.config;
 
 import jakarta.servlet.Filter;
 import jakarta.servlet.FilterChain;

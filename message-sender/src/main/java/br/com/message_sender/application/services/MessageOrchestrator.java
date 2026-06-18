@@ -1,12 +1,12 @@
-package br.com.message_sender.domain.service;
+package br.com.message_sender.application.services;
 
-import br.com.message_sender.consumer.dto.SendMessageDTO;
+import br.com.message_sender.application.dtos.SendMessageDTO;
 import br.com.message_sender.domain.enums.ChannelType;
 import br.com.message_sender.domain.exception.MessageSendException;
-import br.com.message_sender.domain.repository.ClientRepository;
-import br.com.message_sender.provider.MessageSender;
-import br.com.message_sender.provider.MessageSenderDTO;
-import br.com.message_sender.provider.ProviderFactory;
+import br.com.message_sender.infrastructure.repositories.ClientRepository;
+import br.com.message_sender.infrastructure.providers.MessageSender;
+import br.com.message_sender.infrastructure.providers.MessageSenderDTO;
+import br.com.message_sender.infrastructure.providers.ProviderFactory;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;

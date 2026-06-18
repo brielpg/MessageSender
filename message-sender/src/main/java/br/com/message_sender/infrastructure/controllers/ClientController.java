@@ -1,9 +1,9 @@
-package br.com.message_sender.controller;
+package br.com.message_sender.infrastructure.controllers;
 
-import br.com.message_sender.controller.dto.ClientRequest;
-import br.com.message_sender.controller.dto.ClientResponse;
+import br.com.message_sender.application.dtos.ClientRequest;
+import br.com.message_sender.application.dtos.ClientResponse;
 import br.com.message_sender.domain.model.Client;
-import br.com.message_sender.domain.service.ClientService;
+import br.com.message_sender.application.services.ClientService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;

@@ -1,8 +1,8 @@
-package br.com.message_sender.provider.whatsapp;
+package br.com.message_sender.infrastructure.providers.whatsapp;
 
 import br.com.message_sender.domain.exception.MessageSendException;
-import br.com.message_sender.provider.MessageSender;
-import br.com.message_sender.provider.MessageSenderDTO;
+import br.com.message_sender.infrastructure.providers.MessageSender;
+import br.com.message_sender.infrastructure.providers.MessageSenderDTO;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;

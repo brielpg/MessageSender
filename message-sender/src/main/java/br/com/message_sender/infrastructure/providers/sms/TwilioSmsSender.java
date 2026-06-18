@@ -1,8 +1,8 @@
-package br.com.message_sender.provider.sms;
+package br.com.message_sender.infrastructure.providers.sms;
 
 import br.com.message_sender.domain.exception.MessageSendException;
-import br.com.message_sender.provider.MessageSender;
-import br.com.message_sender.provider.MessageSenderDTO;
+import br.com.message_sender.infrastructure.providers.MessageSender;
+import br.com.message_sender.infrastructure.providers.MessageSenderDTO;
 import com.twilio.Twilio;
 import com.twilio.rest.api.v2010.account.Message;
 import com.twilio.type.PhoneNumber;

@@ -1,7 +1,9 @@
-package br.com.message_sender.domain.repository;
+package br.com.message_sender.infrastructure.repositories;
 
 import br.com.message_sender.domain.model.Client;
 import org.springframework.data.mongodb.repository.MongoRepository;
+import org.springframework.stereotype.Repository;
 
+@Repository
 public interface ClientRepository extends MongoRepository<Client, String> {
 }

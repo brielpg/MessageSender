@@ -1,4 +1,4 @@
-package br.com.message_sender.config;
+package br.com.message_sender.infrastructure.config;
 
 import org.springframework.boot.web.servlet.FilterRegistrationBean;
 import org.springframework.context.annotation.Bean;
