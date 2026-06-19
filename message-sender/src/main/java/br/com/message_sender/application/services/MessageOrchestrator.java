@@ -30,7 +30,7 @@ public class MessageOrchestrator {
 
         for (ChannelType channel : dto.channels()) {
             MessageSender sender = providerFactory.create(channel, client);
-            MessageSenderDTO message = new MessageSenderDTO(dto.messageId(), dto.to(), dto.subject(), dto.body());
+            MessageSenderDTO message = MessageSenderDTO.from(dto.to(), dto.subject(), dto.body());
             sendWithRetry(sender, message, channel);
         }
     }
