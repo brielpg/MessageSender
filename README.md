@@ -6,7 +6,7 @@ Plataforma para envio de mensagens multicanal (Email, WhatsApp, SMS) com consumo
 
 ## Visão Geral
 
-O MessageSender gerencia o cadastro de clientes via **API REST** e processa o envio de mensagens de forma **assíncrona via RabbitMQ** (100% consumer para envio).
+O MessageSender gerencia o cadastro de clientes via **API REST** e processa o envio de mensagens de forma **assíncrona via RabbitMQ**.
 
 Cada cliente cadastra seus próprios provedores de envio através da API. Uma única mensagem pode ser disparada em múltiplos canais simultaneamente.
 
@@ -19,6 +19,7 @@ Cada cliente cadastra seus próprios provedores de envio através da API. Uma ú
 - Maven
 - RabbitMQ
 - MongoDB
+- OpenAPI/Swagger
 
 ---
 
@@ -53,7 +54,6 @@ Content-Type: application/json
       "type": "SMTP",
       "config": {
         "host": "smtp.oficina.com",
-        "port": 587,
         "username": "contato@oficina.com",
         "password": "senha-aqui"
       }
@@ -81,7 +81,6 @@ Content-Type: application/json
 
 ```json
 {
-  "messageId": "uuid-v4",
   "clientId": "oficina-123",
   "channels": ["EMAIL", "WHATSAPP"],
   "to": "cliente@email.com",
@@ -96,7 +95,7 @@ Content-Type: application/json
 
 | Canal    | Provider     | Configuração                      |
 |----------|--------------|-----------------------------------|
-| Email    | SMTP         | host, port, username, password    |
+| Email    | SMTP         | host, username, password          |
 | WhatsApp | EvolutionAPI | baseUrl, apiKey, instanceName     |
 | SMS      | Twilio       | accountSid, authToken, fromNumber |
 
@@ -117,21 +116,21 @@ Content-Type: application/json
 
 ```
 br.com.message_sender
-├── config/           # Configurações Spring, RabbitMQ, MongoDB, segurança
-├── controller/       # REST Controller e DTOs de request/response
-│   └── dto/
-├── domain/           # Modelos de domínio e repositórios
-│   ├── model/
-│   ├── enums/
-│   ├── service/
-│   ├── exception/
-│   └── repository/
-├── consumer/         # Listener RabbitMQ e DTO de entrada (envio)
-│   ├── dto/
-│   └── listener/
-├── provider/         # Interface e implementações de provedores
-│   ├── email/
-│   ├── whatsapp/
-│   ├── sms/
-│   └── ProviderFactory.java
+├── application/
+│   ├── dtos/              # DTOs de entrada/saída (SendMessageDTO, ClientRequest, ClientResponse)
+│   └── services/          # Lógica de negócio (MessageOrchestrator, ClientService)
+├── domain/
+│   ├── enums/             # ChannelType, ProviderType
+│   ├── exception/         # MessageSendException, ProviderNotFoundException
+│   └── model/             # Entidades de domínio (Client, ProviderConfig)
+└── infrastructure/
+    ├── config/            # RabbitMQ, MongoDB, ApiKeyFilter, FilterConfig
+    ├── consumer/
+    │   └── listener/      # SendMessageListener (RabbitMQ consumer)
+    ├── controllers/       # ClientController (REST CRUD)
+    ├── repositories/      # ClientRepository (Spring Data MongoDB)
+    └── providers/         # Interface e implementações dos provedores
+        ├── email/         # SmtpEmailSender
+        ├── whatsapp/      # EvolutionApiSender
+        └── sms/           # TwilioSmsSender
 ```

@@ -20,45 +20,45 @@ MessageSender gerencia clientes via **API REST** e processa envio de mensagens d
 └───┬───┬───────┘
     │   │
     │   │ HTTP POST /api/clients  (cadastro)
-    │   ├─────────────────────┐
-    │   │                     │
-    │   │              ┌──────▼───────────────┐
-    │   │              │  ApiKeyFilter        │
-    │   │              │  (X-API-Key)         │
-    │   │              └──────┬───────────────┘
-    │   │                     │
-    │   │              ┌──────▼───────────────┐
-    │   │              │  ClientController    │
-    │   │              │  (REST CRUD)         │
-    │   │              └──────────────────────┘
-    │   │                     
-    │   │ RabbitMQ            
-    │   │ (envio)       ┌─────────────┐
-    │   └──────────────►│  RabbitMQ   │
-    │                   │             │
-    │                   │ Exchange:   │
-    │                   │ message.    │
-    │                   │ exchange    │
-    │                   │ (direct)    │
-    │                   └──────┬──────┘
-    │                          │
-    │              ┌───────────▼───────────┐
-    │              │ message.send.queue    │
-    │              └───────────┬───────────┘
-    │                          │
-    │              ┌───────────▼───────────┐
-    │              │ SendMessageListener   │
-    │              └───────────┬───────────┘
-    │                          │
-    │              ┌───────────▼───────────┐
-    │              │ MessageOrchestrator   │
-    │              └───────────┬───────────┘
-    │                          │
-    │              ┌───────────▼───────────┐
-    │              │ ProviderFactory       │
-    │              │ → MessageSender       │
-    │              │   (Strategy)          │
-    │              └───────────────────────┘
+    │   └─────────────────────┐
+    │                         │
+    │                  ┌──────▼───────────────┐
+    │                  │  ApiKeyFilter        │
+    │                  │  (X-API-Key)         │
+    │                  └──────┬───────────────┘
+    │                         │
+    │                  ┌──────▼───────────────┐
+    │                  │  ClientController    │
+    │                  │  (REST CRUD)         │
+    │                  └──────────────────────┘
+    │                         
+    │     RabbitMQ            
+    │     (envio)       ┌─────────────┐
+    └──────────────────►│  RabbitMQ   │
+                        │             │
+                        │ Exchange:   │
+                        │ message.    │
+                        │ exchange    │
+                        │ (direct)    │
+                        └──────┬──────┘
+                               │
+                   ┌───────────▼───────────┐
+                   │ message.send.queue    │
+                   └───────────┬───────────┘
+                               │
+                   ┌───────────▼───────────┐
+                   │ SendMessageListener   │
+                   └───────────┬───────────┘
+                               │
+                   ┌───────────▼───────────┐
+                   │ MessageOrchestrator   │
+                   └───────────┬───────────┘
+                               │
+                   ┌───────────▼───────────┐
+                   │ ProviderFactory       │
+                   │ → MessageSender       │
+                   │   (Strategy)          │
+                   └───────────────────────┘
 ```
 
 ## Fluxo de Mensagens
@@ -109,12 +109,12 @@ Provider lança exceção → retry → 2ª falha
 
 ## Topologia RabbitMQ
 
-| Item        | Nome                      | Tipo         |
-|-------------|---------------------------|--------------|
-| Exchange    | `message.exchange`        | direct       |
-| Queue       | `message.send.queue`      | —            |
-| Queue       | `message.send.dlq`        | DLQ          |
-| Routing Key | `message.send`            | send.queue   |
+| Item        | Nome                 | Tipo       |
+|-------------|----------------------|------------|
+| Exchange    | `message.exchange`   | direct     |
+| Queue       | `message.send.queue` | —          |
+| Queue       | `message.send.dlq`   | DLQ        |
+| Routing Key | `message.send`       | send.queue |
 
 ### Configuração da DLQ
 
@@ -138,7 +138,6 @@ A fila `message.send.queue` deve ser configurada com:
       "type": "SMTP",
       "config": {
         "host": "smtp.cliente.com",
-        "port": 587,
         "username": "email@cliente.com",
         "password": "senha-criptografada"
       }
@@ -173,7 +172,6 @@ Obs: Senhas e tokens devem ser criptografados em repouso no MongoDB.
 
 ```json
 {
-  "messageId": "uuid-v4",
   "clientId": "oficina-123",
   "channels": ["EMAIL", "WHATSAPP"],
   "to": "cliente@email.com",
@@ -186,65 +184,61 @@ Obs: Senhas e tokens devem ser criptografados em repouso no MongoDB.
 
 ```
 br.com.message_sender
-├── config/
-│   ├── RabbitConfig.java             # Beans do RabbitMQ (queues, exchanges, DLQ)
-│   ├── MongoConfig.java              # Configuração MongoDB com @EnableMongoAuditing
-│   ├── ApiKeyFilter.java             # Filtro de autenticação via X-API-Key
-│   └── FilterConfig.java             # Registro do filtro para /api/*
-
-├── controller/
-│   ├── ClientController.java         # REST CRUD de clientes
-│   └── dto/
-│       ├── ClientRequest.java        # DTO de request (create/update)
-│       └── ClientResponse.java       # DTO de response
-
+├── application/
+│   ├── dtos/
+│   │   ├── SendMessageDTO.java          # Payload de entrada para envio (via fila)
+│   │   ├── ClientRequest.java           # DTO de request para criar/atualizar cliente
+│   │   └── ClientResponse.java          # DTO de response do cliente
+│   └── services/
+│       ├── MessageOrchestrator.java     # Orquestra o fluxo de envio multicanal
+│       └── ClientService.java           # Gerencia cadastro de clientes
+│
 ├── domain/
-│   ├── model/
-│   │   ├── Client.java               # Entidade de domínio do cliente
-│   │   ├── ProviderConfig.java       # Configuração de um provedor
-│   │   └── ProviderConfigMap.java    # Mapa de provedores por canal
 │   ├── enums/
-│   │   ├── ChannelType.java          # EMAIL, WHATSAPP, SMS
-│   │   └── ProviderType.java         # SMTP, EVOLUTION_API, TWILIO
-│   ├── repository/
-│   │   └── ClientRepository.java     # MongoDB Repository (Spring Data)
-│   ├── service/
-│   │   ├── MessageOrchestrator.java  # Orquestra o fluxo de envio multicanal
-│   │   └── ClientService.java        # Gerencia cadastro de clientes
-│   └── exception/
-│       ├── ProviderNotFoundException.java  # Provider não configurado para o canal
-│       └── MessageSendException.java       # Erro no envio da mensagem
-
-├── consumer/
-│   ├── dto/
-│   │   └── SendMessageDTO.java       # Payload de entrada para envio
-│   └── listener/
-│       └── SendMessageListener.java  # Consumer da fila de envio
-
-├── provider/
-│   ├── MessageSender.java           # Interface comum de envio
-│   ├── email/
-│   │   └── SmtpEmailSender.java     # Envio via JavaMail (SMTP)
-│   ├── whatsapp/
-│   │   └── EvolutionApiSender.java  # Envio via EvolutionAPI
-│   ├── sms/
-│   │   └── TwilioSmsSender.java     # Envio via Twilio SMS
-│   ├── ProviderFactory.java         # Factory que cria providers conforme config
-│   └── MessageSenderDTO.java        # DTO interno de envio
+│   │   ├── ChannelType.java             # EMAIL, WHATSAPP, SMS
+│   │   └── ProviderType.java            # SMTP, EVOLUTION_API, TWILIO
+│   ├── exception/
+│   │   ├── ProviderNotFoundException.java   # Provider não configurado para o canal
+│   │   └── MessageSendException.java        # Erro no envio da mensagem
+│   └── model/
+│       ├── Client.java                  # Entidade de domínio do cliente
+│       └── ProviderConfig.java          # Configuração de um provedor (record)
+│
+└── infrastructure/
+    ├── config/
+    │   ├── RabbitConfig.java            # Beans do RabbitMQ (queues, exchanges, DLQ)
+    │   ├── MongoConfig.java             # Configuração MongoDB (@EnableMongoAuditing)
+    │   ├── ApiKeyFilter.java            # Filtro de autenticação via X-API-Key
+    │   └── FilterConfig.java            # Registro do filtro para /api/*
+    ├── consumer/
+    │   └── listener/
+    │       └── SendMessageListener.java # Consumer da fila de envio
+    ├── controllers/
+    │   └── ClientController.java        # REST CRUD de clientes
+    ├── repositories/
+    │   └── ClientRepository.java        # MongoDB Repository (Spring Data)
+    └── providers/
+        ├── MessageSender.java           # Interface comum de envio (Strategy)
+        ├── MessageSenderDTO.java        # DTO interno de envio para provedores
+        ├── ProviderFactory.java         # Factory que cria providers conforme config
+        ├── email/
+        │   └── SmtpEmailSender.java     # Envio via JavaMail (SMTP)
+        ├── whatsapp/
+        │   └── EvolutionApiSender.java  # Envio via EvolutionAPI
+        └── sms/
+            └── TwilioSmsSender.java     # Envio via Twilio SMS
 ```
-
----
 
 ## Design Patterns Aplicados
 
-| Padrão         | Local                                               | Justificativa                                                    |
-|----------------|-----------------------------------------------------|------------------------------------------------------------------|
-| **Strategy**   | `MessageSender` interface + implementações          | Novo provider = nova classe, sem modificar existentes (OCP)      |
-| **Factory**    | `ProviderFactory`                                   | Centraliza a criação dos providers com base na config do cliente |
-| **Singleton**  | Beans Spring (padrão)                               | Uma instância por bean                                           |
-| **DTO**        | `ClientRequest`, `ClientResponse`, `SendMessageDTO` | Isolamento das camadas de transporte                             |
-| **Repository** | `ClientRepository`                                  | Abstração do MongoDB                                             |
-| **Filter**     | `ApiKeyFilter`                                      | Segurança via header X-API-Key antes do controller               |
+| Padrão         | Local                                                                   | Justificativa                                                    |
+|----------------|-------------------------------------------------------------------------|------------------------------------------------------------------|
+| **Strategy**   | `MessageSender` interface + implementações                              | Novo provider = nova classe, sem modificar existentes (OCP)      |
+| **Factory**    | `ProviderFactory`                                                       | Centraliza a criação dos providers com base na config do cliente |
+| **Singleton**  | Beans Spring (padrão)                                                   | Uma instância por bean                                           |
+| **DTO**        | `ClientRequest`, `ClientResponse`, `SendMessageDTO`, `MessageSenderDTO` | Isolamento das camadas de transporte                             |
+| **Repository** | `ClientRepository`                                                      | Abstração do MongoDB                                             |
+| **Filter**     | `ApiKeyFilter`                                                          | Segurança via header X-API-Key antes do controller               |
 
 ---
 
@@ -256,3 +250,9 @@ br.com.message_sender
 4. `SendMessageListener` captura qualquer exceção e lança `AmqpRejectAndDontRequeueException`
 5. RabbitMQ rejeita a mensagem (basic.nack com requeue=false) e roteia para a DLQ
 6. Exceções de configuração (cliente não encontrado, provider ausente) → mesma DLQ direta, sem retry
+
+## Observabilidade
+
+- **Logs**: Logback padrão do Spring Boot, com messageId em todas as operações
+- **API Docs**: Swagger UI via springdoc-openapi (`/swagger-ui.html`)
+- **DLQ**: única fonte de mensagens com falha para análise
