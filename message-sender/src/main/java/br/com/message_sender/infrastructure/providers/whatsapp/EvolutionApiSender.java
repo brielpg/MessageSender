@@ -3,6 +3,7 @@ package br.com.message_sender.infrastructure.providers.whatsapp;
 import br.com.message_sender.domain.exception.MessageSendException;
 import br.com.message_sender.infrastructure.providers.MessageSender;
 import br.com.message_sender.infrastructure.providers.MessageSenderDTO;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
@@ -26,11 +27,11 @@ public class EvolutionApiSender implements MessageSender {
     @Override
     public void send(MessageSenderDTO message) {
         try {
-            String json = "{\"number\":\"" +
-                    message.to() +
-                    "\",\"text\":\"" +
-                    message.body().replace("\"", "\\\"") +
-                    "\"}";
+            ObjectMapper mapper = new ObjectMapper();
+            String json = mapper.writeValueAsString(Map.of(
+                    "number", message.to(),
+                    "text", message.body()
+            ));
 
             HttpRequest request = HttpRequest.newBuilder()
                     .uri(URI.create(baseUrl + "/message/sendText/" + instanceName))

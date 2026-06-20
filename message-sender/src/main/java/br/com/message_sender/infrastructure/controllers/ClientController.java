@@ -4,9 +4,11 @@ import br.com.message_sender.application.dtos.ClientRequest;
 import br.com.message_sender.application.dtos.ClientResponse;
 import br.com.message_sender.domain.model.Client;
 import br.com.message_sender.application.services.ClientService;
+import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -27,7 +29,7 @@ public class ClientController {
     }
 
     @PostMapping
-    public ResponseEntity<ClientResponse> create(@RequestBody ClientRequest request) {
+    public ResponseEntity<ClientResponse> create(@RequestBody @Valid ClientRequest request) {
         Client client = clientService.register(request.clientId(), request.name(), request.providers());
         return ResponseEntity.status(HttpStatus.CREATED).body(ClientResponse.from(client));
     }
@@ -48,7 +50,7 @@ public class ClientController {
     }
 
     @PutMapping("/{clientId}")
-    public ResponseEntity<ClientResponse> update(@PathVariable String clientId, @RequestBody ClientRequest request) {
+    public ResponseEntity<ClientResponse> update(@PathVariable String clientId, @RequestBody @Valid ClientRequest request) {
         Client client = clientService.update(clientId, request.name(), request.providers());
         return ResponseEntity.ok(ClientResponse.from(client));
     }
